@@ -10714,10 +10714,15 @@
         // No native install prompt: either iOS (never supported), the app is
         // already installed, or the browser can't install. Guide the user so
         // the button never looks like a silent no-op.
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        const ua = navigator.userAgent;
+        const isIOS = /iphone|ipad|ipod/i.test(ua) ||
                       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isSamsung = /SamsungBrowser/i.test(ua);
         if (isIOS) {
           showToast('Safari → Share → "Add to Home Screen" চাপুন');
+        } else if (isSamsung) {
+          // Samsung Internet has no install-prompt API — its own menu does it
+          showToast('মেনু (☰) → "Add page to" → "Home screen" চাপুন');
         } else if (navigator.getInstalledRelatedApps) {
           navigator.getInstalledRelatedApps().then(apps => {
             showToast(apps && apps.length
