@@ -8901,11 +8901,8 @@
       updateInstallBtn();
       history.replaceState({ view: "home" }, "", "/");
       window.scrollTo({ top: 0 });
-      // Only hide surahGrid if it's not already the current view
-      if (surahGrid.style.display !== "grid") {
-        surahGrid.style.display = "none";
+      surahGrid.style.display = "none";
       document.getElementById("favoritesGrid").style.display = "none";
-      }
     }
 
     // Start the selected reading mode (website/full, Arabic-only, English, Necessary, or Noorani)
@@ -10714,11 +10711,22 @@
     });
     btnInstall.addEventListener("click", async () => {
       if (!deferredPrompt) {
-        // iOS has no install prompt — guide the user instead; other browsers
-        // without a prompt just get the offline download.
+        // No native install prompt: either iOS (never supported), the app is
+        // already installed, or the browser can't install. Guide the user so
+        // the button never looks like a silent no-op.
         const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
                       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        if (isIOS) showToast('Safari → Share → "Add to Home Screen" চাপুন');
+        if (isIOS) {
+          showToast('Safari → Share → "Add to Home Screen" চাপুন');
+        } else if (navigator.getInstalledRelatedApps) {
+          navigator.getInstalledRelatedApps().then(apps => {
+            showToast(apps && apps.length
+              ? 'অ্যাপ ইতিমধ্যে ইন্সটল আছে — হোম স্ক্রিন বা অ্যাপ ড্রয়ারে দেখুন'
+              : 'ব্রাউজার মেনু (⋮) → "Install app" / "Add to Home screen" চাপুন');
+          }).catch(() => showToast('ব্রাউজার মেনু (⋮) → "Install app" চাপুন'));
+        } else {
+          showToast('ব্রাউজার মেনু (⋮) → "Install app" / "Add to Home screen" চাপুন');
+        }
         downloadAllOffline();
         return;
       }
