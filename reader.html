@@ -1005,7 +1005,8 @@
       text-align: center;
       font-family: "Scheherazade New", serif;
       font-size: 28px;
-      color: var(--gold-2);
+      font-weight: 700;
+      color: #15803d;
       margin: 4px 0 12px;
       line-height: 1.7;
       padding-right: 50px;
@@ -1013,7 +1014,7 @@
 
     /* Surah Al-Faatiha: Bismillah IS ayah 1, so it stays inside the ayah text —
        colour that inline portion golden like the standalone bismillah header. */
-    .ayah-arabic .bism-ayah { color: var(--gold-2); }
+    .ayah-arabic .bism-ayah { color: #15803d; font-weight: 700; }
 
     /* ---------- Prayer Info ---------- */
     .prayer-info-container {
@@ -1480,8 +1481,8 @@
     .inner.dark-screen .surah-title { color: #0c2321; }
     .inner.dark-screen .info-banner { color: #e8dbc0; border-color: rgba(247,237,214,.5); background: rgba(0,0,0,.25); }
     .inner.dark-screen .info-banner strong { color: #93e6d9; }
-    .inner.dark-screen .bismillah { color: var(--gold-1); }
-    .inner.dark-screen .ayah-arabic .bism-ayah { color: var(--gold-1); }
+    .inner.dark-screen .bismillah { color: #4ade80; }
+    .inner.dark-screen .ayah-arabic .bism-ayah { color: #4ade80; }
     .inner.dark-screen .ayah-arabic { color: #000000; }
     .inner.dark-screen .ayah-bn { color: #f0e6d2; background: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .inner.dark-screen .ayah-en { color: #f0e6d2; background: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
@@ -1901,9 +1902,15 @@
     const necessaryMenu = document.getElementById("necessaryMenu");
     const desktopBanner = document.getElementById("desktopBanner");
 
-    // Settings (advanced tools) toggle
+    // Settings (advanced tools) toggle — auto-close 3s after opening
+    let navToolsTimer = null;
     document.getElementById("btnSettings").addEventListener("click", () => {
-      document.getElementById("navTools").classList.toggle("open");
+      const tools = document.getElementById("navTools");
+      tools.classList.toggle("open");
+      clearTimeout(navToolsTimer);
+      if (tools.classList.contains("open")) {
+        navToolsTimer = setTimeout(() => tools.classList.remove("open"), 3000);
+      }
     });
     // Share button
     document.getElementById("btnShare").addEventListener("click", () => {
@@ -10706,6 +10713,12 @@
       const choice = await deferredPrompt.userChoice;
       deferredPrompt = null;
       btnInstall.style.display = "none";
+      // If the user declined the browser's install prompt, stop the offline
+      // download too — otherwise the progress card looks like a phantom
+      // second install appearing after they said no.
+      if (choice && choice.outcome !== "accepted") {
+        offlineCancelled = true;
+      }
     });
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
