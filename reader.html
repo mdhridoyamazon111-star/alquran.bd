@@ -175,6 +175,11 @@
     @media (max-width: 767px) {
       body.home { padding-top: 0; }
       body.home .top-nav { display: none; }
+      body:not(.home) #mobileInstallWrap { display: none; }
+    }
+    /* The menu install button is mobile-only (desktop has it in the top-nav) */
+    @media (min-width: 768px) {
+      #mobileInstallWrap { display: none !important; }
     }
     .top-nav .nav-name {
       color: #0c2321;
@@ -1787,6 +1792,12 @@
     <button class="surah-card menu-card" data-mode="prayer-info">নামাজের সময় ও আবহাওয়া<br><span class="nq-en">Prayer Times & Weather</span></button>
     <button class="surah-card menu-card" data-mode="qibla-finder">Qibla Finder<br><span class="nq-en">কিবলা ফাইন্ডার</span></button>
     <button class="surah-card menu-card" data-mode="favorites">Favorites Sura<br><span class="nq-en">প্রিয় সুরা</span></button>
+  </div>
+
+  <!-- Mobile home: the top-nav (with its install button) is hidden on the
+       menu screen, so offer the same install flow from a visible button here. -->
+  <div id="mobileInstallWrap" style="text-align:center; margin:14px 0;">
+    <button class="btn btn-install" id="btnInstallMobile" title="Install this app" style="display:none">App Install</button>
   </div>
 
   <div id="offlineProgress" style="display:none">
@@ -10684,12 +10695,18 @@
     // --- PWA: custom install button ---
     let deferredPrompt = null;
     const btnInstall = document.getElementById("btnInstall");
+    const btnInstallMobile = document.getElementById("btnInstallMobile");
     function updateInstallBtn() {
       if (!btnInstall) return;
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
       btnInstall.textContent = "App Install";
       btnInstall.title = "Install this app";
       btnInstall.style.display = isStandalone ? "none" : "inline-flex";
+      if (btnInstallMobile) btnInstallMobile.style.display = isStandalone ? "none" : "inline-flex";
+    }
+    if (btnInstallMobile) {
+      // The mobile menu button runs the exact same install flow as the nav button.
+      btnInstallMobile.addEventListener("click", () => btnInstall.click());
     }
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -10713,6 +10730,7 @@
       const choice = await deferredPrompt.userChoice;
       deferredPrompt = null;
       btnInstall.style.display = "none";
+      if (btnInstallMobile) btnInstallMobile.style.display = "none";
       // If the user declined the browser's install prompt, stop the offline
       // download too — otherwise the progress card looks like a phantom
       // second install appearing after they said no.
@@ -10723,6 +10741,7 @@
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
       btnInstall.style.display = "none";
+      if (btnInstallMobile) btnInstallMobile.style.display = "none";
       // Ensure the full Quran is cached for offline use after install.
       downloadAllOffline();
     });
