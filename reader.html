@@ -1005,11 +1005,15 @@
       text-align: center;
       font-family: "Scheherazade New", serif;
       font-size: 28px;
-      color: #000000;
+      color: var(--gold-2);
       margin: 4px 0 12px;
       line-height: 1.7;
       padding-right: 50px;
     }
+
+    /* Surah Al-Faatiha: Bismillah IS ayah 1, so it stays inside the ayah text —
+       colour that inline portion golden like the standalone bismillah header. */
+    .ayah-arabic .bism-ayah { color: var(--gold-2); }
 
     /* ---------- Prayer Info ---------- */
     .prayer-info-container {
@@ -1214,8 +1218,8 @@
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .ayah-arabic {
       font-family: "Scheherazade New", serif;
-      font-size: calc(var(--arabic-size) * .65);
-      line-height: 1.4;
+      font-size: calc(var(--arabic-size) * .60);
+      line-height: 1.6;
       letter-spacing: normal;
       word-spacing: normal;
       border-bottom: 2px solid rgba(0, 0, 0, 0.15);
@@ -1231,8 +1235,7 @@
       font-size: calc(var(--arabic-size) * .72);
       color: #000000;
       line-height: 2.5;
-      text-align: justify !important;
-      text-align-last: center !important;
+      text-align: center !important;
       direction: rtl !important;
       white-space: normal;
       letter-spacing: normal;
@@ -1295,7 +1298,7 @@
        each ayah flows straight into the next like a printed Quran */
     .arabic-flow {
       direction: rtl;
-      text-align: justify;
+      text-align: center;
       font-size: calc(var(--arabic-size) * .72);
       line-height: 2;
       padding: 4px 2px;
@@ -1477,7 +1480,8 @@
     .inner.dark-screen .surah-title { color: #0c2321; }
     .inner.dark-screen .info-banner { color: #e8dbc0; border-color: rgba(247,237,214,.5); background: rgba(0,0,0,.25); }
     .inner.dark-screen .info-banner strong { color: #93e6d9; }
-    .inner.dark-screen .bismillah { color: #93e6d9; }
+    .inner.dark-screen .bismillah { color: var(--gold-1); }
+    .inner.dark-screen .ayah-arabic .bism-ayah { color: var(--gold-1); }
     .inner.dark-screen .ayah-arabic { color: #000000; }
     .inner.dark-screen .ayah-bn { color: #f0e6d2; background: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .inner.dark-screen .ayah-en { color: #f0e6d2; background: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
@@ -1753,7 +1757,7 @@
       <button class="btn" id="btnFontDown">Font -</button>
       <button class="btn" id="btnFontUp">Font +</button>
       <button class="btn" data-speed="0.7" id="speedLow">Low</button>
-      <button class="btn" data-speed="1.6" id="speedMed">Medium</button>
+      <button class="btn" data-speed="1.2" id="speedMed">Medium</button>
       <button class="btn" data-speed="3.2" id="speedFast">Fast</button>
       <button class="btn" id="btnStop" style="display:none">Stop</button>
       <select id="screenColor" title="Screen color">
@@ -10484,9 +10488,10 @@
             const div = document.createElement("span");
             div.className = "ayah-block";
             div.dataset.ayah = num;
+            const aHtml = (n === 1 && i === 0) ? `<span class="bism-ayah">${a}</span>` : a;
             div.innerHTML = `
               <button class="bm-btn" data-ayah="${num}" title="এই আয়াত চিহ্নিত করে রাখুন" aria-label="Bookmark">&#128278;</button>
-              <span class="ayah-arabic">${a} <span class="ayah-orn">۝<span class="orn-num">${toArabicNum(num)}</span></span> </span>
+              <span class="ayah-arabic">${aHtml} <span class="ayah-orn">۝<span class="orn-num">${toArabicNum(num)}</span></span> </span>
             `;
             fragment.appendChild(div);
             fragment.appendChild(document.createTextNode(" "));
@@ -10534,7 +10539,8 @@
             const div = document.createElement("div");
             div.className = "ayah-block";
             div.dataset.ayah = num;
-            const arabicHtml = `<div class="ayah-arabic">${a} <span class="ayah-orn">۝<span class="orn-num">${toArabicNum(num)}</span></span> </div>`;
+            const aHtml = (n === 1 && i === 0) ? `<span class="bism-ayah">${a}</span>` : a;
+            const arabicHtml = `<div class="ayah-arabic">${aHtml} <span class="ayah-orn">۝<span class="orn-num">${toArabicNum(num)}</span></span> </div>`;
             div.innerHTML = `
               <button class="bm-btn" data-ayah="${num}" title="এই আয়াত চিহ্নিত করে রাখুন" aria-label="Bookmark">&#128278;</button>
               ${arabicHtml}
@@ -10692,11 +10698,14 @@
         downloadAllOffline();
         return;
       }
+      // Start the offline data download at the same moment as the browser's
+      // install prompt, so the user sees ONE install flow reaching 100%
+      // instead of install finishing then a second "installing" screen.
+      downloadAllOffline();
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       deferredPrompt = null;
       btnInstall.style.display = "none";
-      if (choice && choice.outcome === "accepted") downloadAllOffline();
     });
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
